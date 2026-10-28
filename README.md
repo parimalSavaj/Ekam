@@ -125,6 +125,10 @@ Java reports India's timezone under an old name that recent PostgreSQL images re
 
 Signed-in users manage workspaces at `/workspaces`: create, list, rename and delete. A workspace belongs to the user who created it, other users cannot see or change it, and deleting an account deletes its workspaces. The API is under `/api/workspaces` (see `server/README.md`). It needs the `create-workspaces-table` migration, so run `make start` or `make migrate` after pulling.
 
+## Knowledge bases
+
+Open a workspace at `/workspaces/<id>` to see its **Knowledge bases** tab: create, list, edit (name and description) and delete. Each knowledge base has its own page at `/workspaces/<id>/knowledge-bases/<knowledgeBaseId>`. The workspace **Settings** tab holds the rename and delete actions. A knowledge base belongs to one workspace, so only the workspace owner can see or change it, and deleting a workspace (or an account) deletes its knowledge bases. The API is under `/api/workspaces/{workspaceId}/knowledge-bases` (see `server/README.md`). It needs the `create-knowledge-bases-table` migration, so run `make start` or `make migrate` after pulling.
+
 ## Notes
 
 - `docker-compose.yml`, the `Dockerfile.dev` files and these commands are for local development only. Production needs its own Dockerfiles and environment configuration.
