@@ -66,6 +66,9 @@ Run these from the repository root.
 | `make migration name=create-auth-tables` | Create a timestamped SQL file in `server/migrations/` |
 | `make migrate` | Apply pending migrations in a temporary server container |
 | `make migration-status` | Show applied and pending migrations |
+| `make pgvector` | Start the local pgvector database and wait until it is healthy (see "Vector database") |
+| `make pgvector-stop` | Stop and remove the pgvector container. Its data is kept |
+| `make pgvector-logs` | Follow the pgvector logs (Ctrl+C leaves it running) |
 
 After `make start`:
 
@@ -115,6 +118,19 @@ Java reports India's timezone under an old name that recent PostgreSQL images re
 ```
 -Duser.timezone=Asia/Kolkata
 ```
+
+## Vector database
+
+The vector store for embeddings is a separate container, one per provider. The first provider is **pgvector**: PostgreSQL with the pgvector extension (`pgvector/pgvector:pg17`). It is defined in `docker-compose.pgvector.yml` and is not part of `make start`. The server does not use it yet.
+
+Every provider follows the same naming, so a later one (for example Qdrant) adds `docker-compose.qdrant.yml`, `.env.qdrant` and `make qdrant`, `make qdrant-stop`, `make qdrant-logs`, with its own variable prefix and volume.
+
+- Start it with `make pgvector`, stop it with `make pgvector-stop`. Data lives in the Docker volume `ekam_ekam_pgvector_data` and survives a stop.
+- Its settings are in `.env.pgvector` at the repository root. Unlike the server and client `.env` files, this file is committed, because it only holds throwaway values for a container that is reachable from your machine only (`127.0.0.1`). Never use these values in production. The server and client `.env` files do not need them.
+- Connect with any PostgreSQL client using host `localhost`, port `PGVECTOR_PORT` (default 5434) and the `PGVECTOR_*` values. The pgvector extension is available but not created yet; the migration that needs it will run `CREATE EXTENSION IF NOT EXISTS vector`.
+- Containers started from `docker-compose.yml` can reach it at `pgvector:5432`, because both files use the project name `ekam` and share a network.
+- `make stop` does not stop it, and may print that the `ekam_default` network is still in use while it runs.
+- To wipe its data (this deletes all vectors): `make pgvector-stop`, then `docker volume rm ekam_ekam_pgvector_data`.
 
 ## Google login
 

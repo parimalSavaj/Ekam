@@ -6,7 +6,14 @@
 COMPOSE = docker compose --env-file server/.env --env-file client/.env
 COMPOSE_DOWN = docker compose --profile "*" --env-file server/.env --env-file client/.env
 
-.PHONY: start stop restart rebuild logs ps db migration migrate migration-status
+PGVECTOR_COMPOSE = docker compose -f docker-compose.pgvector.yml --env-file .env.pgvector
+
+# docker-compose.yml and docker-compose.pgvector.yml share the project name "ekam", so each would
+# list the other's containers as orphans. This only hides that warning. Never run `down` or `up`
+# with --remove-orphans here: it would remove the other stack's containers.
+export COMPOSE_IGNORE_ORPHANS = true
+
+.PHONY: start stop restart rebuild logs ps db migration migrate migration-status pgvector pgvector-stop pgvector-logs
 
 # Build images if needed, start everything in the background, and wait until
 # the database and the server report healthy (fails if the server does not come up)
@@ -52,3 +59,18 @@ migrate:
 
 migration-status:
 	$(COMPOSE) run --rm migrate npm run db:status
+
+# Vector database provider "pgvector" (PostgreSQL + pgvector), separate from the app stack.
+# Settings are in .env.pgvector. A later provider gets its own commands, for example
+# `make qdrant`, with its own compose and env files.
+# `make stop` does not stop it, and it may print a notice that the shared network is still in use.
+# Start it and wait until it is healthy; data is kept in the ekam_pgvector_data volume.
+pgvector:
+	$(PGVECTOR_COMPOSE) up -d --wait
+
+# Stop and remove the container; the data stays in the volume.
+pgvector-stop:
+	$(PGVECTOR_COMPOSE) down
+
+pgvector-logs:
+	$(PGVECTOR_COMPOSE) logs -f
