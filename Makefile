@@ -13,9 +13,9 @@ COMPOSE_DOWN = docker compose --profile "*" --env-file server/.env --env-file cl
 start:
 	$(COMPOSE) up -d --build --wait
 
-# Stop everything; data stays in the ekam_pgdata volume.
-# --profile "*" also covers the db service (local-db profile), which down would
-# otherwise skip and leave running, keeping the network in use.
+# Stop everything; data stays in the ekam_pgdata and ekam_s3data volumes.
+# --profile "*" also covers the db and seaweedfs services (local-db and local-storage
+# profiles), which down would otherwise skip and leave running, keeping the network in use.
 stop:
 	$(COMPOSE_DOWN) down
 

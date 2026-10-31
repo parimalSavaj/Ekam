@@ -33,7 +33,11 @@ PowerShell: `Copy-Item server\.env.example server\.env` (same for `client`).
 | `server/.env` | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Credentials PostgreSQL is created with |
 | `server/.env` | `HOST`, `NODE_ENV` | Server settings. `HOST` is overridden inside Docker |
 | `server/.env` | `DB_HOST` | Database host for running the server outside Docker. Overridden inside Docker |
-| `server/.env` | `COMPOSE_PROFILES` | Set to `local-db` to start the local PostgreSQL container. Leave it out when using `DATABASE_URL` |
+| `server/.env` | `COMPOSE_PROFILES` | Comma-separated list of local containers to start: `local-db` for PostgreSQL, `local-storage` for S3-compatible file storage (for example `local-db,local-storage`). Leave out the ones you do not use |
+| `server/.env` | `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Object storage for uploaded source files. Required. With `local-storage` the container is created with this key and secret and creates the bucket |
+| `server/.env` | `S3_ENDPOINT` | Set for the local container (`http://127.0.0.1:8333`) or another S3-compatible server. Leave it out for Amazon S3. Overridden inside Docker |
+| `server/.env` | `S3_PORT`, `S3_FILER_PORT` | Optional. Ports of the local storage container on your machine: S3 API (default 8333) and Filer UI for browsing files (8888). If you change `S3_PORT`, change the port in `S3_ENDPOINT` too |
+| `server/.env` | `UPLOAD_MAX_FILE_MB` | Optional. Largest accepted source file in megabytes (default 20) |
 | `server/.env` | `DATABASE_URL` | Hosted database (for example Neon in production). Use it instead of the five `DB_*` values, never together with them. Production requires `sslmode=require` or stronger in the URL |
 | `client/.env` | `CLIENT_PORT` | Port of the client on your machine |
 | `server/.env` | `BETTER_AUTH_URL`, `CLIENT_URL` | Browser-facing server and frontend origins; use `http://localhost:5000` and `http://localhost:3000` locally |
