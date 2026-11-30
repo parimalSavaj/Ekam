@@ -20,8 +20,8 @@ export COMPOSE_IGNORE_ORPHANS = true
 start:
 	$(COMPOSE) up -d --build --wait
 
-# Stop everything; data stays in the ekam_pgdata and ekam_s3data volumes.
-# --profile "*" also covers the db and seaweedfs services (local-db and local-storage
+# Stop everything; data stays in the ekam_pgdata and ekam_silo_data volumes.
+# --profile "*" also covers the db and silo services (local-db and local-storage
 # profiles), which down would otherwise skip and leave running, keeping the network in use.
 stop:
 	$(COMPOSE_DOWN) down
