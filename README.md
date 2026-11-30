@@ -99,7 +99,7 @@ SQL migrations belong to `server/migrations/`; the root Makefile forwards comman
 
 The migration runner uses one transaction per file, a PostgreSQL advisory lock, and `schema_migrations(filename, checksum, applied_at)`. It runs only pending files and refuses changed or missing applied files. Applied migrations are append-only. Use a direct/session-pooled `MIGRATION_DATABASE_URL` when the runtime connection uses transaction pooling, because the lock is session-scoped.
 
-To change the schema: run `make migration name=describe-your-change`, edit the generated SQL, then `make migrate`. Use `make migration-status` to inspect the result. Existing legacy data is not imported by these schema migrations.
+To change the schema: run `make migration name=describe-your-change`, edit the generated SQL, then `make migrate`. Use `make migration-status` to inspect the result.
 
 Connect with any PostgreSQL client (for example DBeaver) using host `localhost`, port `DB_PORT`, and the `DB_USER`, `DB_PASSWORD` and `DB_NAME` from `server/.env`.
 
