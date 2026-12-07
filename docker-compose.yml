@@ -56,7 +56,17 @@ services:
     volumes:
       - ekam_silo_data:/data
 
-  # One-shot: waits for Silo, then creates the bucket if it does not exist yet.
+  # One-shot: waits for Silo, creates the bucket if it does not exist yet, and makes sure the
+  # bucket deletes files under tmp/ after 1 day (the smallest unit a lifecycle rule has). Files are
+  # uploaded to tmp/ first and only moved out when the user confirms them, so this removes the
+  # ones that were never confirmed. Keep the prefix in step with SourceStorageKeyMapper.TEMPORARY_PREFIX.
+  # A second rule aborts incomplete multipart uploads after 1 day: a big file cut into parts whose
+  # upload was never completed or aborted (a closed tab, a crashed browser) otherwise leaves its
+  # parts in storage with nothing to find or delete them later.
+  # Files are sent straight from the browser to Silo, which allows any origin by default
+  # (MINIO_API_CORS_ALLOW_ORIGIN=*) and exposes every response header, including ETag, which the
+  # browser must read to complete a multipart upload. That is fine here because the port is only
+  # open on this machine.
   silo-init:
     image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     profiles: ["local-storage"]
@@ -69,6 +79,16 @@ services:
           sleep 1
         done
         mcli mb --ignore-existing "local/$$S3_BUCKET"
+        # Adding a rule twice creates a duplicate, so each is only added when none exists yet.
+        # This image has no grep, so the check is a plain shell pattern match.
+        rules="$$(mcli ilm rule ls --json "local/$$S3_BUCKET" 2>/dev/null)"
+        case "$$rules" in
+          *'"Prefix":"tmp/"'*) ;;
+          *) mcli ilm rule add --expire-days 1 --prefix "tmp/" "local/$$S3_BUCKET" ;;
+        esac
+        # No distinct marker to pattern-match for this rule (it has no prefix of its own), so this
+        # relies on "add" being a no-op-with-error on an existing identical rule; the error is ignored.
+        mcli ilm rule add --expire-incomplete-days 1 "local/$$S3_BUCKET" >/dev/null 2>&1 || true
     environment:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
