@@ -173,6 +173,7 @@ services:
       # Next.js dev server listens on this port (it reads PORT)
       PORT: ${CLIENT_PORT:?Set CLIENT_PORT in client/.env}
       NEXT_PUBLIC_AUTH_URL: ${NEXT_PUBLIC_AUTH_URL:?Set NEXT_PUBLIC_AUTH_URL in client/.env}
+      STORAGE_ORIGIN: ${STORAGE_ORIGIN:?Set STORAGE_ORIGIN in client/.env}
       # File change events from Windows do not always reach the container,
       # so watch for changes by polling (honored by webpack, not Turbopack)
       WATCHPACK_POLLING: "true"

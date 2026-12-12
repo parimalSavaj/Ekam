@@ -38,14 +38,17 @@ PowerShell: `Copy-Item server\.env.example server\.env` (same for `client`).
 | `server/.env` | `S3_ENDPOINT` | Set for the local container (`http://127.0.0.1:9000`) or another S3-compatible server. Leave it out for Amazon S3. Overridden inside Docker |
 | `server/.env` | `S3_PUBLIC_ENDPOINT` | The storage address as the browser reaches it (`http://localhost:9000` locally). Files are uploaded straight from the browser to storage, so upload links are signed for this address. Defaults to `S3_ENDPOINT`; leave it out for Amazon S3 |
 | `server/.env` | `S3_PORT`, `S3_CONSOLE_PORT` | Optional. Ports of the local storage container on your machine: S3 API (default 9000) and web console for browsing files (9001, log in with the S3 key and secret). If you change `S3_PORT`, change the port in `S3_ENDPOINT` too |
-| `server/.env` | `UPLOAD_MAX_FILE_MB` | Optional. Largest accepted source file in megabytes (default 20) |
+| `server/.env` | `UPLOAD_MAX_FILE_MB` | Optional. Largest accepted source file in megabytes (default 50). Change `MAX_FILE_MB` in `client/src/lib/sources-api.ts` to the same number |
 | `server/.env` | `DATABASE_URL` | Hosted database (for example Neon in production). Use it instead of the five `DB_*` values, never together with them. Production requires `sslmode=require` or stronger in the URL |
 | `client/.env` | `CLIENT_PORT` | Port of the client on your machine |
 | `server/.env` | `BETTER_AUTH_URL`, `CLIENT_URL` | Browser-facing server and frontend origins; use `http://localhost:5000` and `http://localhost:3000` locally |
 | `server/.env` | `BETTER_AUTH_SECRET` | Random secret of at least 32 characters; keep stable between restarts |
 | `server/.env` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Web application OAuth credentials; server only |
+| `server/.env` | `TRUSTED_PROXIES` | Optional. Addresses (IPs or CIDR ranges, comma-separated) of the reverse proxies in front of the server. Set it in production behind a proxy so the real client IP is used for login rate limits |
+| `server/.env` | `AUTH_RATE_LIMIT_WINDOW_SECONDS`, `AUTH_RATE_LIMIT_MAX`, `AUTH_LOGIN_RATE_LIMIT_MAX` | Optional. Login and auth API limits: time window in seconds (default 60), most requests per auth URL in it (60) and most login attempts in it (10) |
 | `server/.env` | `MIGRATION_DATABASE_URL` | Optional direct/session-pooled connection for migrations; needed when the runtime URL uses transaction pooling |
 | `client/.env` | `NEXT_PUBLIC_AUTH_URL` | Public API origin, locally `http://localhost:5000`; never a Docker service hostname |
+| `client/.env` | `STORAGE_ORIGIN` | Address browsers upload files to, locally `http://localhost:9000`. Must match the server's `S3_PUBLIC_ENDPOINT`, or `https://<bucket>.s3.<region>.amazonaws.com` for Amazon S3. The client's Content-Security-Policy blocks uploads to any other address |
 
 If a port is already used on your machine, change it in the `.env` file and run `make restart`. Real `.env` files are ignored by Git. Only the `.env.example` files are committed.
 
@@ -137,7 +140,7 @@ Every provider follows the same naming, so a later one (for example Qdrant) adds
 
 - Open `http://localhost:3000/login` and choose **Login with Google**. First login creates the Ekam identity automatically; there is no separate registration UI, password login, password recovery or email service.
 - Register `http://localhost:5000/api/auth/callback/google` on your Google Web OAuth client. Keep `localhost` consistent rather than mixing it with `127.0.0.1` in browser-facing URLs. Add test users to the Google consent configuration if your app is in testing mode.
-- Account settings at `/account` support display-name editing, session listing/revocation, logout and deletion after recent Google login. The platform uses a left sidebar without a top header. Notebooks are a future feature.
+- Account settings at `/account` support display-name editing, session listing/revocation, logout and deletion after recent Google login. Deleting an account first removes its stored source files; if storage cannot be reached the deletion stops and can be tried again. Login rate limits are counted in the database (`rate_limits` table), so they survive restarts and are shared by every server instance. The platform uses a left sidebar without a top header. Notebooks are a future feature.
 - Authentication is self-hosted inside Express; no Better Auth hosted account is needed. The four auth tables are `users`, `accounts`, `sessions`, and `verifications`. Google tokens are encrypted at rest; browser authentication uses a separate HttpOnly session cookie.
 - The client hides protected screens until its session resolves; APIs must independently enforce sessions using `AuthMiddleware.requireSession()`.
 - Production requires HTTPS and an explicit same-site browser deployment (for example `app.example.com` and `api.example.com`). This local Compose setup is not a production deployment. Unrelated frontend/API domains need additional cookie/proxy design.
