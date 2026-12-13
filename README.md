@@ -151,7 +151,7 @@ Signed-in users manage workspaces at `/workspaces`: create, list, rename and del
 
 ## Knowledge bases
 
-Open a workspace at `/workspaces/<id>` to see its **Knowledge bases** tab: create, list, edit (name and description) and delete. Each knowledge base has its own page at `/workspaces/<id>/knowledge-bases/<knowledgeBaseId>`. The workspace **Settings** tab holds the rename and delete actions. A knowledge base belongs to one workspace, so only the workspace owner can see or change it, and deleting a workspace (or an account) deletes its knowledge bases. The API is under `/api/workspaces/{workspaceId}/knowledge-bases` (see `server/README.md`). It needs the `create-knowledge-bases-table` migration, so run `make start` or `make migrate` after pulling.
+Open a workspace at `/workspaces/<id>` to see its **Knowledge bases** tab: create, list, edit (name and description) and delete. Each knowledge base has its own page at `/workspaces/<id>/knowledge-bases/<knowledgeBaseId>`. The workspace **Settings** tab holds the rename and delete actions. A knowledge base belongs to one workspace, so only the workspace owner can see or change it, and deleting a workspace (or an account) deletes its knowledge bases. The API is under `/api/workspaces/{workspaceId}/knowledge-bases` (see `server/README.md`). It needs the `create-knowledge-bases-table` migration, and adding files needs `create-upload-link-limits-table`, so run `make start` or `make migrate` after pulling.
 
 ## Notes
 
