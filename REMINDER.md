@@ -2,7 +2,31 @@
 
 Things we decided to do later.
 
-## 1. Delete leftover files when storage was down
+## 1. Add automatic tests and CI
+
+**When to do it:** first. Do this before any other item in this file, so the other work is protected by tests.
+
+**Problem:** there are no tests. If a change breaks something, nobody knows until a user complains. Example: someone breaks the limit of 200 sources by mistake, and everything still looks fine.
+
+- **Tests** are small programs that check our code.
+- **CI** runs them by itself on every push, and shows a red mark when something fails.
+
+**What to build:**
+
+1. Server tests that use a temporary database, never the real one. Start with the most important rules:
+   - A user can never see, change or delete another user's workspaces, knowledge bases or sources.
+   - The limits hold, also with many requests at the same moment: 15 workspaces, 50 knowledge bases, 200 sources.
+   - Private web addresses and pages that were already added are refused.
+   - Confirming the same upload twice creates only one source.
+   - The source list has the right pages, filter and totals.
+   - `/ready` answers 503 when the database is down.
+2. Client tests for the upload queue: lost connection, retry and cancel.
+3. A CI workflow in each repository, because `client` and `server` are separate. It runs the type check, the build and the tests, and lint in the client.
+4. After that, every new feature adds its own tests in the same change.
+
+**Done when:** a push that breaks one of these rules shows a red mark, and a good push shows a green one.
+
+## 2. Delete leftover files when storage was down
 
 **When to do it:** when we build the background jobs (Phase B in `IMPLEMENTATION.md`).
 
@@ -25,7 +49,7 @@ The same thing can happen when a knowledge base or a single source is deleted.
 
 **Done when:** we stop storage, delete a workspace, start storage again, and the files are deleted without anyone doing anything.
 
-## 2. Make the upload URL limit count the last 60 seconds
+## 3. Make the upload URL limit count the last 60 seconds
 
 **When to do it:** before real users use the app.
 
@@ -51,7 +75,7 @@ The number 30 stays in `server/src/shared/config/index.ts` (`maxLinkRequestsPerM
 
 **Done when:** with the example above, only 1 request is allowed at 10:01:00 and the others are refused, and 35 requests at the same moment give exactly 30 allowed.
 
-## 3. Show the progress of sources that are being processed
+## 4. Show the progress of sources that are being processed
 
 **When to do it:** when we build the background jobs (Phase B in `IMPLEMENTATION.md`). Until then every source stays `stored`, so there is no progress to show.
 
