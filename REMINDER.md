@@ -50,3 +50,28 @@ That is 59 requests in about 5 seconds. It is not urgent: over a longer time the
 The number 30 stays in `server/src/shared/config/index.ts` (`maxLinkRequestsPerMinute`). The page does not change.
 
 **Done when:** with the example above, only 1 request is allowed at 10:01:00 and the others are refused, and 35 requests at the same moment give exactly 30 allowed.
+
+## 3. Show the progress of sources that are being processed
+
+**When to do it:** when we build the background jobs (Phase B in `IMPLEMENTATION.md`). Until then every source stays `stored`, so there is no progress to show.
+
+**Problem:** in Phase B a source takes time to process. The page has to show how far it is, without loading the whole list again every few seconds.
+
+**What to show:**
+
+| Status | On the page | Keep asking the server? |
+| --- | --- | --- |
+| `stored` | "Waiting" | Yes |
+| `processing` | The step, for example "Step 2 of 4: splitting text" | Yes |
+| `ready` | No progress | No |
+| `failed` | The reason and a Retry button | No |
+
+We show the step and not a percentage, because we only know which step is running.
+
+**What to build:**
+
+1. A small API that takes source ids and returns only their status and current step.
+2. The page asks it every few seconds, only for the sources on the open page that are `stored` or `processing`. When none are left, it stops asking.
+3. A count of unfinished sources in the `summary` of the source list, so the page can show "3 processing" even when they are on another page.
+
+**Done when:** with 20 sources on the page and 2 processing, the page asks about only those 2, shows their step, and stops asking when both are `ready` or `failed`.
