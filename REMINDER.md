@@ -56,6 +56,9 @@ The same thing can happen when a knowledge base or a single source is deleted.
 
 ## 3. Make the upload URL limit count the last 60 seconds
 
+**Status:** done (2026-12-19). Migration `count-upload-link-requests-in-last-minute`, `tryRecordRequest` in the
+repository, and tests in `server/src/modules/sources/tests/upload-link-limit.test.ts` for both checks below.
+
 **When to do it:** before real users use the app.
 
 **What the limit does:** one user can ask for file upload URLs 30 times per minute (`POST .../sources/files/upload-urls`). One request can ask for up to 10 files from our page. Nothing else is counted: not sending the file, not "Add", not web pages. The count is in the `upload_link_limits` table.
