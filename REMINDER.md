@@ -7,8 +7,9 @@ Things we decided to do later.
 **When to do it:** first. Do this before any other item in this file, so the other work is protected by tests.
 
 **Status:** server part written (parts 1 and 3 for `server`): tests for every rule below, plus file uploads, the source
-list and account deletion, and a CI workflow in `server/.github/workflows/ci.yml`. Not seen running on GitHub yet, so
-the "Done when" check below is still open. Left: client tests (part 2, see `CLIENT-TESTS.md`) and the client CI workflow.
+list and account deletion, and a CI workflow in `server/.github/workflows/ci.yml`. The first run on GitHub was green
+(2026-12-19). A push that breaks a rule has not been tried yet, so the red half of "Done when" is still unchecked.
+Left: client tests (part 2, see `CLIENT-TESTS.md`) and the client CI workflow.
 
 **Problem:** there are no tests. If a change breaks something, nobody knows until a user complains. Example: someone breaks the limit of 200 sources by mistake, and everything still looks fine.
 
