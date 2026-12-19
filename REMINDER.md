@@ -6,10 +6,10 @@ Things we decided to do later.
 
 **When to do it:** first. Do this before any other item in this file, so the other work is protected by tests.
 
-**Status:** server part written (parts 1 and 3 for `server`): tests for every rule below, plus file uploads, the source
-list and account deletion, and a CI workflow in `server/.github/workflows/ci.yml`. The first run on GitHub was green
-(2026-12-19). A push that breaks a rule has not been tried yet, so the red half of "Done when" is still unchecked.
-Left: client tests (part 2, see `CLIENT-TESTS.md`) and the client CI workflow.
+**Status:** done for the server (2026-12-19). 211 tests cover every rule below, plus file uploads, the source list
+and account deletion, and CI runs them on GitHub (`server/.github/workflows/ci.yml`); the first run was green.
+Client tests and a client CI workflow were decided against on 2026-12-19 (parts 2 and 3 for `client`), so
+`CLIENT-TESTS.md` is kept only as a record. Still unchecked: a push that breaks a rule showing a red mark.
 
 **Problem:** there are no tests. If a change breaks something, nobody knows until a user complains. Example: someone breaks the limit of 200 sources by mistake, and everything still looks fine.
 
@@ -25,8 +25,8 @@ Left: client tests (part 2, see `CLIENT-TESTS.md`) and the client CI workflow.
    - Confirming the same upload twice creates only one source.
    - The source list has the right pages, filter and totals.
    - `/ready` answers 503 when the database is down.
-2. Client tests for the upload queue: lost connection, retry and cancel.
-3. A CI workflow in each repository, because `client` and `server` are separate. It runs the type check, the build and the tests, and lint in the client.
+2. ~~Client tests for the upload queue: lost connection, retry and cancel.~~ Not planned.
+3. A CI workflow in the `server` repository. It runs the type checks, the build and the tests. (The client gets none, see the status above.)
 4. After that, every new feature adds its own tests in the same change.
 
 **Done when:** a push that breaks one of these rules shows a red mark, and a good push shows a green one.

@@ -153,6 +153,10 @@ Signed-in users manage workspaces at `/workspaces`: create, list, rename and del
 
 Open a workspace at `/workspaces/<id>` to see its **Knowledge bases** tab: create, list, edit (name and description) and delete. Each knowledge base has its own page at `/workspaces/<id>/knowledge-bases/<knowledgeBaseId>`. The workspace **Settings** tab holds the rename and delete actions. A knowledge base belongs to one workspace, so only the workspace owner can see or change it, and deleting a workspace (or an account) deletes its knowledge bases. The API is under `/api/workspaces/{workspaceId}/knowledge-bases` (see `server/README.md`). It needs the `create-knowledge-bases-table` migration, and adding files needs `create-upload-link-limits-table`, so run `make start` or `make migrate` after pulling.
 
+## Tests
+
+The server has automatic tests (`cd server && npm test`, Docker must be running; `make start` is not needed). They start their own temporary database and storage, so your data is never touched. On GitHub, every push to the server's `main` and every pull request runs them in GitHub Actions, on GitHub's machines. See "Tests" in `server/README.md`. The client has no tests.
+
 ## Notes
 
 - `docker-compose.yml`, the `Dockerfile.dev` files and these commands are for local development only. Production needs its own Dockerfiles and environment configuration.

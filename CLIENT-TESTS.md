@@ -1,6 +1,6 @@
 # Client tests: what to build later
 
-**Status:** not started. We build the server tests first, then these.
+**Status:** not planned. On 2026-12-19 we decided the client does not get tests or CI for now (see `REMINDER.md`, item 1). This list is kept so the ideas are not lost if that changes.
 
 This file is a list, so we do not forget. The tests themselves go in the `client` repository, not here. The wider plan is in `REMINDER.md`, item 1.
 

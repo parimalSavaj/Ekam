@@ -116,6 +116,9 @@ Product idea: A multi-tenant AI Knowledge Platform where businesses upload docum
 36. User Feedback System — Collect thumbs-up/down ratings and feedback on generated answers.
 37. Security Controls — Add prompt-injection defenses, file validation, encryption, and sensitive-data handling.
 38. Automated Testing and CI/CD — Implement unit tests, integration tests, E2E tests, and automated deployments.
+   - Done for the server: integration tests with Vitest that send real HTTP requests to the app, with a temporary PostgreSQL and Silo started by Testcontainers (only the Google login is replaced). They cover readiness, workspaces, knowledge bases, web page and file sources, the source list, deleting stored files and deleting an account, including privacy, limits under requests at the same moment and storage or the database being down. GitHub Actions runs the type checks, the build and the tests on every push to `main` and every pull request. See `server/README.md` and `server/rules/general/testing-rules.md`.
+   - By design for now: the client has no tests and no CI.
+   - Later: E2E tests and automated deployments.
 
 ## Phase 4 — SaaS and Monetization Features
 
